@@ -136,11 +136,12 @@ class SyncToAsyncIterator:
         return self
 
     async def __anext__(self):
-        try:
-            res = await to_thread(self._sync_iterator.__next__, executor=self._executor)
-            return res
-        except StopIteration:
+        # StopIteration must not cross the executor Future boundary.
+        sentinel = object()
+        res = await to_thread(next, self._sync_iterator, sentinel, executor=self._executor)
+        if res is sentinel:
             raise StopAsyncIteration()
+        return res
 
 
 class IGrpcWrapperAsyncIO(abc.ABC):

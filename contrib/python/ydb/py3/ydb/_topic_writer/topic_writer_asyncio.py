@@ -548,12 +548,14 @@ class WriterAsyncIOReconnector:
                 tasks = [send_loop, receive_loop]
                 done, _ = await asyncio.wait([send_loop, receive_loop], return_when=asyncio.FIRST_COMPLETED)
                 done.pop().result()  # need for raise exception - reason of stop task
-            except (asyncio.CancelledError, issues.Error) as err:
+            except (asyncio.CancelledError, StopAsyncIteration, issues.Error) as err:
                 if isinstance(err, asyncio.CancelledError):
                     # close(flush=True) still needs reconnects until pending writes are acked.
                     if self._stop_reason.done():
                         return
                     err = issues.ConnectionLost("gRPC stream cancelled")
+                elif isinstance(err, StopAsyncIteration):
+                    err = issues.ConnectionLost("gRPC write stream ended")
 
                 if self._settings._on_check_retriable_error is not None and self._settings._on_check_retriable_error(
                     err

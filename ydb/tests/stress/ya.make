@@ -5,6 +5,7 @@ RECURSE(
     compare_index_performance
     ctas
     federated_queries
+    federation_source_id
     fulltext_workload
     kafka
     kafka_serverless
