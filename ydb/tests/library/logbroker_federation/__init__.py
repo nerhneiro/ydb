@@ -79,14 +79,10 @@ class LogbrokerFederation(object):
         ydb_cluster_names=("cluster_a", "cluster_b"),
         MockFederationDiscovery: bool = False,
         preinstalled_accounts=PRE_INSTALLED_ACCOUNTS,
-        extra_feature_flags=(),
-        additional_log_configs=None,
     ):
         logger.info("Setup federation recipe")
         assert len(ydb_cluster_names) > 0
         self.__preinstalled_accounts = tuple(preinstalled_accounts)
-        self.__extra_feature_flags = tuple(extra_feature_flags)
-        self.__additional_log_configs = dict(additional_log_configs or {})
         self.__clusters = {}
         self.__cluster_ports = {}
         self.__port_allocators = {}
@@ -218,7 +214,6 @@ class LogbrokerFederation(object):
             additional_log_configs={
                 'PQ_MIRRORER': LogLevels.TRACE,
                 'KAFKA_PROXY': LogLevels.TRACE,
-                **self.__additional_log_configs,
             },
             http_proxy_config={
                 'enabled': True,
@@ -231,7 +226,6 @@ class LogbrokerFederation(object):
                 "enable_insecure_mirror_factory",
                 "enable_kafka_transactions",
                 "enable_topic_message_level_parallelism",
-                *self.__extra_feature_flags,
             ],
             kafka_api_port='auto',
         )
